@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <title>С ДНЕМ РОЖДЕНИЯ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Контейнер — подстраивается под размер фоновой картинки */
+        .container {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Фоновая картинка (основа) */
+        .bg-img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* === Гифка (конфетти) — прижата к низу, начальное состояние: смещена вниз === */
+        .gif-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+            pointer-events: none;
+            z-index: 2;
+            /* Начальное состояние: скрыта и смещена вниз на 100% своей высоты */
+            transform: translateY(100%);
+            opacity: 0;
+            transition: none; /* анимацию включим только после добавления класса */
+        }
+
+        /* === Надпись — привязана к верху, начальное состояние: смещена вверх === */
+        .text-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+            pointer-events: none;
+            z-index: 3;
+            /* Начальное состояние: скрыта и смещена вверх на 100% своей высоты */
+            transform: translateY(-100%);
+            opacity: 0;
+            transition: none;
+        }
+
+        /* ---- Анимации, которые запускаются при добавлении класса .active к .container ---- */
+
+        .container.active .text-overlay {
+            animation: slideDown 1.5s ease-out forwards;
+        }
+
+        .container.active .gif-overlay {
+            animation: slideUp 1.5s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            0% {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            0% {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Кнопка запуска музыки (по центру экрана) */
+        .music-btn {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ff9900;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #000;
+            cursor: pointer;
+            z-index: 10000;
+            box-shadow: 0 0 20px rgba(255, 150, 0, 0.8), 0 4px 12px rgba(0, 0, 0, 0.3);
+            white-space: nowrap;
+            transition: transform 0.1s;
+        }
+
+        .music-btn:active {
+            transform: translate(-50%, -50%) scale(0.96);
+        }
+
+        .music-btn.hidden {
+            display: none !important;
+        }
+
+        /* Адаптив */
+        @media (max-width: 550px) {
+            .music-btn {
+                padding: 10px 22px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <!-- Фон -->
+        <img src="эм.png" alt="Фон" class="bg-img" />
+
+        <!-- Гифка (конфетти) – снизу -->
+        <img src="confetti.gif" alt="Конфетти" class="gif-overlay" />
+
+        <!-- Надпись – сверху -->
+        <img src="надп.png" alt="Надпись" class="text-overlay" />
+    </div>
+
+    <!-- Аудио (песня) -->
+    <audio id="myAudio" loop preload="auto">
+        <source src="песня.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- Кнопка -->
+    <button id="musicTrigger" class="music-btn">🎵 Включить музыку</button>
+
+    <script>
+        (function() {
+            const btn = document.getElementById('musicTrigger');
+            const audio = document.getElementById('myAudio');
+            const container = document.getElementById('mainContainer');
+            let clicked = false;
+
+            if (!btn || !audio || !container) return;
+
+            function startMusicAndAnimations() {
+                if (clicked) return;
+                clicked = true;
+
+                // Запускаем музыку
+                audio.play().catch(e => console.log('audio error:', e));
+
+                // Добавляем класс .active – запускаются анимации
+                container.classList.add('active');
+
+                // Прячем кнопку
+                btn.classList.add('hidden');
+            }
+
+            btn.addEventListener('click', startMusicAndAnimations);
+            btn.addEventListener('touchstart', startMusicAndAnimations, { passive: false });
+        })();
+    </script>
+
+</body>
+</html>
